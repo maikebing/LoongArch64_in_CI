@@ -19,13 +19,14 @@ jobs:
         run: docker build -t loongarch-qemu-ci .
 
       # Run the LoongArch64 VM.
-      # Replace IMAGE_URL with a real LoongArch64 qcow2 image URL before use.
+      # By default, IMAGE_URL points to Loongnix Server 23.1 (headless, no GUI, ~2 GB).
+      # Override IMAGE_URL via a repository variable if you want a different image.
       # The container does NOT need --privileged; QEMU system emulation runs in
       # user space inside the container.
       - name: Run LoongArch64 VM
         run: |
           docker run --rm \
-            -e IMAGE_URL="${{ vars.LOONGARCH_IMAGE_URL || 'https://example.com/loongarch.qcow2' }}" \
+            -e IMAGE_URL="${{ vars.LOONGARCH_IMAGE_URL || 'http://pkg.loongnix.cn/loongnix-server/23.1/isos/Loongnix-server-23.1-loongarch64.qcow2' }}" \
             -e IMAGE_FILE=/work/loongarch.qcow2 \
             -e MEMORY=4096 \
             -e SMP=4 \

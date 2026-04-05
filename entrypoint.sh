@@ -7,7 +7,7 @@
 #
 # Environment variables (all optional, sensible defaults provided):
 #   IMAGE_URL        – URL to download the qcow2 disk image (skipped if IMAGE_FILE exists)
-#                      Default: Loongnix-20.6.sp1 cartoon-mini English edition
+#                      Default: Loongnix Server 23.1 — headless server edition, no GUI (~2 GB)
 #   IMAGE_FILE       – Local path for the disk image  (default: /work/loongarch.qcow2)
 #   BIOS_URL         – URL to download the LoongArch64 UEFI firmware (skipped if BIOS_FILE exists)
 #                      Default: edk2-loongarch64-code.fd from Loongson Firmware repo
@@ -19,9 +19,9 @@
 
 set -euo pipefail
 
-# Loongnix 20.6 SP1 cartoon-mini (English) is a lightweight server-style image
-# suitable for CI use (~850 MB compressed).
-IMAGE_URL="${IMAGE_URL:-http://pkg.loongnix.cn/loongnix/isos/Loongnix-20.6.sp1/Loongnix-20.6.sp1.cartoon.mini.loongarch64.en.qcow2}"
+# Loongnix Server 23.1 is a headless server edition (no GUI), ~2 GB.
+# It is the recommended base image for build/CI environments.
+IMAGE_URL="${IMAGE_URL:-http://pkg.loongnix.cn/loongnix-server/23.1/isos/Loongnix-server-23.1-loongarch64.qcow2}"
 IMAGE_FILE="${IMAGE_FILE:-/work/loongarch.qcow2}"
 
 # LoongArch64 UEFI firmware from the official Loongson Firmware repository.

@@ -70,11 +70,19 @@ docker run --rm \
   loongarch-qemu-ci
 ```
 
-### Download the image at startup
+### Download the image at startup (default behaviour)
+
+The default `IMAGE_URL` already points to Loongnix Server 23.1, so this is all you need:
+
+```bash
+docker run --rm loongarch-qemu-ci
+```
+
+### Use a custom image URL
 
 ```bash
 docker run --rm \
-  -e IMAGE_URL="https://example.com/loongarch64.qcow2" \
+  -e IMAGE_URL="http://pkg.loongnix.cn/loongnix-server/23.1/isos/Loongnix-server-23.1-loongarch64.qcow2" \
   -e IMAGE_FILE=/work/loongarch.qcow2 \
   -v $(pwd):/work \
   loongarch-qemu-ci
@@ -105,13 +113,30 @@ ssh -p 2222 user@127.0.0.1
 
 ## Supplying a LoongArch64 qcow2 Image
 
-You need a pre-installed LoongArch64 disk image (`.qcow2`) with SSH enabled. Some options:
+### Recommended: Loongnix Server 23.1 (no GUI, ~2 GB)
 
-- **Debian LoongArch64 cloud image** — check [https://cdimage.debian.org/cdimage/ports/](https://cdimage.debian.org/cdimage/ports/) for `loong64` builds.
+**Loongnix Server** is the official headless/server edition from the Loongnix project — no desktop environment, just the OS and standard utilities. It is the best choice for a build or CI environment.
+
+| Item | Value |
+|------|-------|
+| Download URL | `http://pkg.loongnix.cn/loongnix-server/23.1/isos/Loongnix-server-23.1-loongarch64.qcow2` |
+| Checksum | `http://pkg.loongnix.cn/loongnix-server/23.1/isos/Loongnix-server-23.1-loongarch64.qcow2.md5` |
+| Default user | `root` |
+| Default password | `Loongson20` |
+
+This URL is already the default value of `IMAGE_URL`, so you can run the container without setting any extra variables:
+
+```bash
+docker run --rm loongarch-qemu-ci
+```
+
+### Other Options
+
+- **Loongnix 20.6 SP1 cartoon-mini** — lightweight desktop image (~850 MB). Still contains a minimal GUI (LXDE-based). Less suitable for pure build environments but usable.
+  - `http://pkg.loongnix.cn/loongnix/isos/Loongnix-20.6.sp1/Loongnix-20.6.sp1.cartoon.mini.loongarch64.en.qcow2`
 - **openEuler LoongArch64** — available from [https://www.openeuler.org/](https://www.openeuler.org/).
-- Any other distribution that provides a QEMU-compatible LoongArch64 image.
 
-Set the `IMAGE_URL` environment variable to the download link, or pre-download and mount the file as `IMAGE_FILE`.
+Set the `IMAGE_URL` environment variable to any alternative download link, or pre-download and mount the file as `IMAGE_FILE`.
 
 ---
 
@@ -130,10 +155,11 @@ When `/dev/kvm` is not available (the common case on shared CI runners), QEMU au
 - name: Run LoongArch64 VM
   run: |
     docker run --rm \
-      -e IMAGE_URL="https://example.com/loongarch64.qcow2" \
       -e MEMORY=4096 \
       -e SMP=4 \
       loongarch-qemu-ci
 ```
+
+The default `IMAGE_URL` (Loongnix Server 23.1) is used automatically if not overridden.
 
 See [`.github/workflows/loongarch-ci.yml`](.github/workflows/loongarch-ci.yml) for a complete example.
