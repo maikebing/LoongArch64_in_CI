@@ -1,0 +1,35 @@
+name: loongarch-ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-loongarch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Build the runner image (x86_64/amd64 – no --privileged required).
+      - name: Build runner image
+        run: docker build -t loongarch-qemu-ci .
+
+      # Run the LoongArch64 VM.
+      # Replace IMAGE_URL with a real LoongArch64 qcow2 image URL before use.
+      # The container does NOT need --privileged; QEMU system emulation runs in
+      # user space inside the container.
+      - name: Run LoongArch64 VM
+        run: |
+          docker run --rm \
+            -e IMAGE_URL="${{ vars.LOONGARCH_IMAGE_URL || 'https://example.com/loongarch.qcow2' }}" \
+            -e IMAGE_FILE=/work/loongarch.qcow2 \
+            -e MEMORY=4096 \
+            -e SMP=4 \
+            -e SSH_FORWARD_PORT=2222 \
+            -e BOOT_TIMEOUT=300 \
+            -v "${{ github.workspace }}":/work \
+            loongarch-qemu-ci
