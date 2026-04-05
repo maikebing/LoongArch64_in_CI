@@ -90,14 +90,16 @@ ssh -p 2222 user@127.0.0.1
 
 ## Environment Variables
 
-| Variable           | Default                  | Description                                      |
-|--------------------|--------------------------|--------------------------------------------------|
-| `IMAGE_URL`        | *(empty)*                | URL to download the qcow2 image (skipped if `IMAGE_FILE` already exists) |
-| `IMAGE_FILE`       | `/work/loongarch.qcow2`  | Local path to the disk image inside the container |
-| `MEMORY`           | `4096`                   | RAM for the VM in MiB                             |
-| `SMP`              | `4`                      | Number of virtual CPUs                            |
-| `SSH_FORWARD_PORT` | `2222`                   | Host port forwarded to the VM's port 22           |
-| `BOOT_TIMEOUT`     | `300`                    | Seconds to wait for SSH before failing            |
+| Variable           | Default                                              | Description                                      |
+|--------------------|------------------------------------------------------|--------------------------------------------------|
+| `IMAGE_URL`        | Loongnix-20.6.sp1 cartoon-mini (see below)           | URL to download the qcow2 image (skipped if `IMAGE_FILE` already exists) |
+| `IMAGE_FILE`       | `/work/loongarch.qcow2`                              | Local path to the disk image inside the container |
+| `BIOS_URL`         | Loongson `edk2-loongarch64-code.fd` (see below)      | URL to download the LoongArch64 UEFI firmware (skipped if `BIOS_FILE` exists) |
+| `BIOS_FILE`        | `/work/loongarch-efi.fd`                             | Local path to the UEFI firmware inside the container |
+| `MEMORY`           | `4096`                                               | RAM for the VM in MiB                             |
+| `SMP`              | `4`                                                  | Number of virtual CPUs                            |
+| `SSH_FORWARD_PORT` | `2222`                                               | Host port forwarded to the VM's port 22           |
+| `BOOT_TIMEOUT`     | `300`                                                | Seconds to wait for SSH before failing            |
 
 ---
 

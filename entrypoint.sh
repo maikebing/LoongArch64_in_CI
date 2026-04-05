@@ -5,18 +5,30 @@
 # does NOT require privileged Docker access or host-side binfmt_misc registration.
 # It is the recommended approach when docker run --privileged is not available.
 #
-# Required environment variables (or defaults):
-#   IMAGE_URL        – URL to download the qcow2 disk image (optional if IMAGE_FILE exists)
+# Environment variables (all optional, sensible defaults provided):
+#   IMAGE_URL        – URL to download the qcow2 disk image (skipped if IMAGE_FILE exists)
+#                      Default: Loongnix-20.6.sp1 cartoon-mini English edition
 #   IMAGE_FILE       – Local path for the disk image  (default: /work/loongarch.qcow2)
-#   MEMORY           – RAM for the VM in MB            (default: 4096)
+#   BIOS_URL         – URL to download the LoongArch64 UEFI firmware (skipped if BIOS_FILE exists)
+#                      Default: edk2-loongarch64-code.fd from Loongson Firmware repo
+#   BIOS_FILE        – Local path for the UEFI firmware  (default: /work/loongarch-efi.fd)
+#   MEMORY           – RAM for the VM in MiB            (default: 4096)
 #   SMP              – Number of virtual CPUs           (default: 4)
 #   SSH_FORWARD_PORT – Host port forwarded to VM :22   (default: 2222)
 #   BOOT_TIMEOUT     – Seconds to wait for SSH         (default: 300)
 
 set -euo pipefail
 
-IMAGE_URL="${IMAGE_URL:-}"
+# Loongnix 20.6 SP1 cartoon-mini (English) is a lightweight server-style image
+# suitable for CI use (~850 MB compressed).
+IMAGE_URL="${IMAGE_URL:-http://pkg.loongnix.cn/loongnix/isos/Loongnix-20.6.sp1/Loongnix-20.6.sp1.cartoon.mini.loongarch64.en.qcow2}"
 IMAGE_FILE="${IMAGE_FILE:-/work/loongarch.qcow2}"
+
+# LoongArch64 UEFI firmware from the official Loongson Firmware repository.
+# This firmware is required to boot Loongnix and most LoongArch64 disk images.
+BIOS_URL="${BIOS_URL:-https://github.com/loongson/Firmware/raw/main/LoongArchVirtMachine/edk2-loongarch64-code.fd}"
+BIOS_FILE="${BIOS_FILE:-/work/loongarch-efi.fd}"
+
 MEMORY="${MEMORY:-4096}"
 SMP="${SMP:-4}"
 SSH_FORWARD_PORT="${SSH_FORWARD_PORT:-2222}"
@@ -29,6 +41,18 @@ if ! command -v qemu-system-loongarch64 >/dev/null 2>&1; then
 fi
 
 mkdir -p /work
+
+# ── Download UEFI firmware if not already present ────────────────────────────
+if [ -n "${BIOS_URL}" ] && [ ! -f "${BIOS_FILE}" ]; then
+  echo "Downloading LoongArch64 UEFI firmware from: ${BIOS_URL}"
+  curl -fSL "${BIOS_URL}" -o "${BIOS_FILE}"
+fi
+
+if [ ! -f "${BIOS_FILE}" ]; then
+  echo "ERROR: UEFI firmware not found: ${BIOS_FILE}" >&2
+  echo "       Set BIOS_URL to download it, or mount BIOS_FILE into the container." >&2
+  exit 1
+fi
 
 # ── Download disk image if not already present ───────────────────────────────
 if [ -n "${IMAGE_URL}" ] && [ ! -f "${IMAGE_FILE}" ]; then
@@ -47,9 +71,10 @@ echo "Starting LoongArch64 VM (memory=${MEMORY}M, smp=${SMP}, ssh_port=${SSH_FOR
 
 qemu-system-loongarch64 \
   -M virt \
-  -cpu la464 \
+  -cpu la464-loongarch-cpu \
   -m "${MEMORY}" \
   -smp "${SMP}" \
+  -bios "${BIOS_FILE}" \
   -nographic \
   -drive  file="${IMAGE_FILE}",if=virtio,format=qcow2 \
   -device virtio-net-device,netdev=net0 \
